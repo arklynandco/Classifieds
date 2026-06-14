@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KB's Classified Ads</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: #333;
+            padding-bottom: 20px;
+        }
+
+        /* --- Header Section --- */
+        header {
+            background-color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .logo-icon span {
+            display: block;
+            width: 24px;
+            height: 4px;
+            background-color: #3b71ca;
+            border-radius: 2px;
+            transform: skewX(-20px);
+        }
+
+        .brand-title {
+            text-align: center;
+            margin-left: 24px;
+        }
+
+        .brand-title h1 {
+            font-size: 16px;
+            color: #1c54b2;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-title p {
+            font-size: 11px;
+            color: #4f4f4f;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-top: -2px;
+        }
+
+        .menu-icon {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .menu-icon span {
+            display: block;
+            width: 22px;
+            height: 2.5px;
+            background-color: #333;
+        }
+
+        /* --- Sliding Sidebar Menu --- */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 2000;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -280px;
+            width: 280px;
+            height: 100%;
+            background-color: #ffffff;
+            z-index: 2001;
+            box-shadow: -4px 0 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            transition: right 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #1958be 0%, #3a82ee 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .close-menu-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .sidebar-menu-items {
+            list-style: none;
+            padding: 15px 0;
+            flex-grow: 1;
+        }
+
+        .sidebar-menu-items li a {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            color: #4a5568;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            border-left: 4px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .sidebar-menu-items li a:hover {
+            background-color: #f7fafc;
+            color: #1c54b2;
+            border-left-color: #3b71ca;
+        }
+
+        .sidebar-menu-items li.add-ad-item a {
+            color: #2b6cb0;
+            background-color: #eff4fc;
+        }
+
+        .menu-divider {
+            height: 1px;
+            background-color: #e2e8f0;
+            margin: 10px 20px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid #edf2f7;
+        }
+
+        .logout-btn {
+            display: flex;
+            width: 100%;
+            padding: 12px;
+            background-color: #fff5f5;
+            color: #e53e3e;
+            border: 1px solid #fed7d7;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* --- Hero Banner --- */
+        .hero-banner {
+            background: linear-gradient(180deg, #3a82ee 0%, #1958be 100%);
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+        }
+
+        .hero-banner h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .hero-banner p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* --- Category Tabs --- */
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            overflow-x: auto;
+            background-color: #ffffff;
+            scrollbar-width: none; 
+        }
+
+        .tabs-container::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 95px;
+            padding: 10px 0;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+            background-color: #eff4fc;
+            color: #4f4f4f;
+        }
+
+        .tab-btn.active {
+            background-color: #2b6cb0;
+            color: #ffffff;
+        }
+
+        /* --- Placeholder Ad Sections --- */
+        .ad-placeholder {
+            background-color: #e2e8f0;
+            color: #4a5568;
+            text-align: center;
+            padding: 18px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 15px 0;
+            text-transform: uppercase;
+        }
+
+        .sub-intro-text {
+            text-align: center;
+            font-size: 14px;
+            color: #4a5568;
+            font-weight: 600;
+            margin: 10px 0 5px 0;
+        }
+
+        /* --- Content Layout with Horizontal Scroll rows --- */
+        .content-section {
+            padding: 0 12px;
+            overflow: hidden;
+        }
+
+        .category-block {
+            margin-bottom: 25px;
+        }
+
+        .category-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 12px;
+            margin-left: 4px;
+        }
+
+        .ads-grid {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scrollbar-width: none;
+            scroll-snap-type: x mandatory;
+        }
+        
+        .ads-grid::-webkit-scrollbar { display: none; }
+
+        /* --- Ad Cards --- */
+        .ad-card {
+            flex: 0 0 calc(33.333% - 7px);
+            min-width: 110px;
+            scroll-snap-align: start;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+
+        @media (max-width: 480px) {
+            .ad-card {
+                flex: 0 0 calc(45% - 5px);
+            }
+        }
+
+        .card-header {
+            padding: 8px 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            color: #2d3748;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .bg-coral { background-color: #f79489; }
+        .bg-amber { background-color: #ffc107; }
+        .bg-blue { background-color: #6c9eff; }
+        .bg-green { background-color: #7bc69e; }
+
+        .card-body {
+            padding: 10px 8px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-desc {
+            font-size: 11px;
+            color: #4a5568;
+            line-height: 1.35;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 4; 
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-footer {
+            font-size: 9px;
+            color: #718096;
+            border-top: 1px dashed #e2e8f0;
+            padding-top: 6px;
+        }
+
+        /* --- Overlays Framework --- */
+        .details-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #f5f7fb;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .details-header {
+            background-color: #ffffff;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding-right: 15px;
+            color: #333;
+        }
+
+        .details-header h2 {
+            font-size: 16px;
+            color: #1a202c;
+            font-weight: 700;
+        }
+
+        .details-content {
+            padding: 20px 15px;
+            flex-grow: 1;
+        }
+
+        /* --- Custom Authorization Login Dialog Box --- */
+        .login-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+            width: 100%;
+            max-width: 340px;
+            margin: 40px auto;
+        }
+
+        .login-card h3 {
+            font-size: 18px;
+            color: #1c54b2;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .login-card p {
+            font-size: 12px;
+            color: #718096;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* --- Publishing Ad Form Panel CSS --- */
+        .form-section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2b6cb0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            background-color: #ffffff;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-group.hidden {
+            display: none;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #4a5568;
+            margin-bottom: 6px;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            min-height: 36px;
+            padding: 8px;
+            font-size: 14px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            color: #333;
+            outline: none;
+        }
+
+        .form-group textarea {
+            resize: none;
+            max-height: 300px;
+        }
+
+        .form-group textarea:focus, .form-group input:focus {
+            border-color: #3a82ee;
+        }
+
+        .submit-btn-container {
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .publish-submit-btn {
+            background: linear-gradient(180deg, #2f855a 0%, #22543d 100%);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 250px;
+            box-shadow: 0 4px 6px rgba(34, 84, 61, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- Job Details Card Display Elements --- */
+        .job-details-box {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+        }
+
+        .detail-section {
+            margin-bottom: 20px;
+        }
+
+        .detail-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1c54b2;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-text {
+            font-size: 14px;
+            color: #4a5568;
+            line-height: 1.5;
+        }
+
+        .salary-badge {
+            display: inline-block;
+            background-color: #e6fffa;
+            color: #234e52;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 15px;
+            margin-top: 4px;
+        }
+
+        /* Contact Details Design Elements */
+        .contact-links-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .contact-action-link {
+            display: inline-flex;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1c54b2;
+            text-decoration: underline;
+            word-break: break-all;
+            width: fit-content;
+        }
+
+        .apply-btn-container {
+            text-align: center;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        .apply-now-btn {
+            background: linear-gradient(180deg, #3a82ee 0%, #1958be 100%);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 250px;
+            box-shadow: 0 4px 6px rgba(58, 130, 238, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        <div class="brand-title">
+            <h1>KB'S</h1>
+            <p>CLASSIFIED ADS</p>
+        </div>
+        <div class="menu-icon" onclick="toggleSidebar(true)">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </header>
+
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+    <nav id="sidebarMenu" class="sidebar">
+        <div class="sidebar-header">
+            <h3>Arklyn Classified</h3>
+            <button class="close-menu-btn" onclick="toggleSidebar(false)">×</button>
+        </div>
+        <ul class="sidebar-menu-items">
+            <li class="add-ad-item"><a href="#" onclick="openAuthModal()">➕ Add New Advertising</a></li>
+            <div class="menu-divider"></div>
+            <li><a href="#" onclick="menuAction('Contact')">📞 Contact Us</a></li>
+            <li><a href="#" onclick="menuAction('Privacy')">🔒 Privacy Policy</a></li>
+            <li><a href="#" onclick="menuAction('About')">ℹ️ About Arklyn</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button id="sidebar-logout-btn" class="logout-btn" style="display:none;" onclick="handleSignOut()">Log Out</button>
+        </div>
+    </nav>
+
+    <div class="hero-banner">
+        <h2>The Brighter future</h2>
+        <p>is in your hands</p>
+    </div>
+
+    <div class="tabs-container">
+        <button id="tab-all" class="tab-btn active" onclick="filterCategory('all', this)">All Feeds</button>
+        <button id="tab-jobs" class="tab-btn" onclick="filterCategory('jobs', this)">Jobs</button>
+        <button id="tab-competition" class="tab-btn" onclick="filterCategory('competition', this)">Competition</button>
+        <button id="tab-realestate" class="tab-btn" onclick="filterCategory('realestate', this)">Real Estate</button>
+        <button id="tab-other" class="tab-btn" onclick="filterCategory('other', this)">Other</button>
+    </div>
+
+    <div class="ad-placeholder">Banner Ads</div>
+
+    <p class="sub-intro-text">Find your interesting categories across...</p>
+
+    <main class="content-section" id="ads-container">
+        
+        <div class="category-block" data-cat="jobs" id="cat-teacher">
+            <h3 class="category-title">Teacher Job:</h3>
+            <div class="ads-grid" id="grid-teacher"></div>
+        </div>
+
+        <div class="category-block" data-cat="jobs" id="cat-driver">
+            <h3 class="category-title">Driver Job:</h3>
+            <div class="ads-grid" id="grid-driver"></div>
+        </div>
+
+        <div class="category-block" data-cat="jobs" id="cat-manager">
+            <h3 class="category-title">Best manager Job:</h3>
+            <div class="ads-grid" id="grid-manager"></div>
+        </div>
+
+        <div class="ad-placeholder" id="placeholder-native-ad">Native Ads</div>
+
+        <div class="category-block" data-cat="competition" id="cat-competition">
+            <h3 class="category-title">Active Competitions:</h3>
+            <div class="ads-grid" id="grid-competition"></div>
+        </div>
+
+        <div class="category-block" data-cat="realestate" id="cat-realestate">
+            <h3 class="category-title">Real Estate Properties:</h3>
+            <div class="ads-grid" id="grid-realestate"></div>
+        </div>
+
+        <div class="category-block" data-cat="other" id="cat-other">
+            <h3 class="category-title">Other Classifieds:</h3>
+            <div class="ads-grid" id="grid-other"></div>
+        </div>
+
+    </main>
+
+    <div id="jobDetailsPage" class="details-overlay">
+        <div class="details-header">
+            <button class="back-btn" onclick="closeJobDetails()">←</button>
+            <h2 id="viewJobTitle">Details</h2>
+        </div>
+        
+        <div class="details-content">
+            <div class="job-details-box">
+                <div class="detail-section">
+                    <div class="detail-title" id="lblDetailDesc">Details:</div>
+                    <div class="detail-text" id="viewJobDesc">Loading descriptions...</div>
+                </div>
+                <div class="detail-section" id="secQual">
+                    <div class="detail-title" id="lblDetailQual">Qualifications:</div>
+                    <div class="detail-text" id="viewJobQual">Data...</div>
+                </div>
+                <div class="detail-section" id="secExp">
+                    <div class="detail-title" id="lblDetailExp">Experience Required:</div>
+                    <div class="detail-text" id="viewJobExp">Data...</div>
+                </div>
+                <div class="detail-section" id="secAge">
+                    <div class="detail-title" id="lblDetailAge">Age Limit:</div>
+                    <div class="detail-text" id="viewJobAge">Data...</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-title" id="lblDetailVal">Salary / Valuation:</div>
+                    <div class="salary-badge" id="viewJobSalary">₹ 0.00</div>
+                </div>
+                
+                <div class="detail-section">
+                    <div class="detail-title" id="lblContactChannel">Available Contact Channels:</div>
+                    <div class="contact-links-box" id="contactLinksContainer"></div>
+                </div>
+
+                <div class="detail-section" style="margin-bottom: 0;">
+                    <div class="detail-title">Last Date to Apply / Expiration:</div>
+                    <div class="detail-text" id="viewJobDeadline" style="font-weight: 600; color: #e53e3e;">00/00/0000</div>
+                </div>
+            </div>
+            <div class="ad-placeholder" style="margin: 25px 0 15px 0;">Banner Ads</div>
+            <div class="apply-btn-container" id="containerPrimaryApplyBtn">
+                <button class="apply-now-btn" onclick="triggerDefaultApplicationAction()">Apply Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="authVerificationPage" class="details-overlay">
+        <div class="details-header">
+            <button class="back-btn" onclick="closeAuthModal()">←</button>
+            <h2>Manager Authorization</h2>
+        </div>
+        <div class="details-content">
+            <div class="login-card">
+                <h3>Manager Portal Login</h3>
+                <p>Verify administrative access credentials to register listings.</p>
+                
+                <form onsubmit="verifyManagerRole(event)">
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="authEmail" placeholder="manager@gmail.com" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Account Password</label>
+                        <input type="password" id="authPassword" placeholder="••••••••" required />
+                    </div>
+                    <div class="submit-btn-container" style="margin-bottom: 0;">
+                        <button type="submit" class="apply-now-btn" style="width: 100%; max-width: 100%;">Verify Access</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="publishFormPage" class="details-overlay">
+        <div class="details-header">
+            <button class="back-btn" onclick="closePublishForm()">←</button>
+            <h2>Novamentra Studio</h2>
+        </div>
+        <div class="details-content">
+            <div class="form-section-title">➔ Publish your Ads:</div>
+            
+            <form id="newAdForm" onsubmit="handleFormPublish(event)">
+                <div class="form-group">
+                    <label>Select Type of Advertisement Classification:</label>
+                    <select id="formAdType" onchange="adaptFormLayout()" required>
+                        <option value="jobs">Jobs Feed</option>
+                        <option value="competition">Competition Feed</option>
+                        <option value="realestate">Real Estate Feed</option>
+                        <option value="other">Other Feed</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="containerJobSubtype">
+                    <label>Subcategory Row Placement:</label>
+                    <select id="formJobSubtype">
+                        <option value="teacher">Teaching Job Section</option>
+                        <option value="driver">Driver Job Section</option>
+                        <option value="manager">Best manager Job Section</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label id="lblFormName">Position Name / Listing Header Title:</label>
+                    <textarea id="formJobName" rows="1" placeholder="Enter header text title..." required oninput="autoExpand(this)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label id="lblFormDesc">Advertisement Details / Description:</label>
+                    <textarea id="formJobDesc" rows="1" placeholder="Provide summary descriptions..." required oninput="autoExpand(this)"></textarea>
+                </div>
+
+                <div class="form-group" id="grpQual">
+                    <label id="lblFormQual">Qualification / Criteria:</label>
+                    <textarea id="formJobQual" rows="1" placeholder="Degrees or certifications needed..." oninput="autoExpand(this)"></textarea>
+                </div>
+
+                <div class="form-group" id="grpExp">
+                    <label id="lblFormExp">Experience Parameters / Specifications:</label>
+                    <textarea id="formJobExp" rows="1" placeholder="Years of experience needed..." oninput="autoExpand(this)"></textarea>
+                </div>
+
+                <div class="form-group" id="grpAge">
+                    <label id="lblFormAge">Age Limit Guidelines:</label>
+                    <textarea id="formJobAge" rows="1" placeholder="Age limit parameters..." oninput="autoExpand(this)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label id="lblFormVal">Price / Salary / Valuation Metric:</label>
+                    <textarea id="formJobSalary" rows="1" placeholder="e.g., ₹ 25,000 per month" required oninput="autoExpand(this)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Last Date / Listing Expiration:</label>
+                    <input type="text" id="formJobDeadline" placeholder="DD/MM/YYYY format (e.g., 12/02/2026)" required />
+                </div>
+
+                <div class="form-group" style="border: 2px dashed #b2bfd2; background-color: #fcfdfe;">
+                    <label style="color:#1c54b2; margin-bottom: 12px; font-size: 13px;">Setup Action Contact Channels (Fill all 3 if desired):</label>
+                    
+                    <div style="margin-bottom: 10px;">
+                        <label style="font-weight:600; color:#4a5568;">Direct Phone Number Dialer:</label>
+                        <input type="tel" id="formPhoneValue" placeholder="e.g., 9366475360" />
+                    </div>
+                    
+                    <div style="margin-bottom: 10px;">
+                        <label style="font-weight:600; color:#4a5568;">Direct Email Mailto Channel:</label>
+                        <input type="email" id="formEmailValue" placeholder="e.g., hiring@domain.com" />
+                    </div>
+                    
+                    <div>
+                        <label style="font-weight:600; color:#4a5568;">Direct Website URL Destination Address:</label>
+                        <input type="text" id="formLinkValue" placeholder="e.g., https://site.com" />
+                    </div>
+                </div>
+
+                <div class="ad-placeholder" style="margin: 20px 0;">Banner Ads</div>
+
+                <div class="submit-btn-container">
+                    <button type="submit" class="publish-submit-btn">Add Classified</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+
+    <script>
+        // Your live Firebase configuration parameters
+        const firebaseConfig = {
+            apiKey: "AIzaSyBnNnQMozaejJrJYOsxjR4LTLo8JN8OaLY",
+            authDomain: "arklyn-classifieds.firebaseapp.com",
+            projectId: "arklyn-classifieds",
+            storageBucket: "arklyn-classifieds.firebasestorage.app",
+            messagingSenderId: "381373667340",
+            appId: "1:381373667340:web:828ddbd1d5354d29387629",
+            measurementId: "G-1R8LTYF676"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let currentTargetPhone = "";
+        let currentTargetEmail = "";
+        let currentTargetLink = "";
+        let totalAdClickCount = 0;
+        let cachedAdPayloads = [];
+
+        document.addEventListener("DOMContentLoaded", function() {
+            adaptFormLayout();
+            initiateCloudRealtimeStreaming(); 
+
+            // Tracks auth states to keep user logged in across page reloads seamlessly
+            auth.onAuthStateChanged(user => {
+                const logoutBtn = document.getElementById('sidebar-logout-btn');
+                if (user) {
+                    if(logoutBtn) logoutBtn.style.display = "block";
+                } else {
+                    if(logoutBtn) logoutBtn.style.display = "none";
+                }
+            });
+        });
+
+        // Anti-XSS Sanitization helper to protect against script injection
+        function sanitize(string) {
+            const temp = document.createElement('div');
+            temp.textContent = string;
+            return temp.innerHTML;
+        }
+
+        function showInterstitialAd() {
+            alert("✨ [Interstitial Ad] Banner Displayed!\n(Threshold reached: " + totalAdClickCount + ")");
+        }
+
+        function showRewardedAd() {
+            alert("🎁 [Rewarded Ad] Video loaded!\n(Milestone reached: " + totalAdClickCount + "). Badge earned.");
+        }
+
+        function autoExpand(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = textarea.scrollHeight + 'px';
+        }
+
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('sidebarMenu');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (open) {
+                overlay.style.display = 'block';
+                setTimeout(() => { overlay.style.opacity = '1'; sidebar.style.right = '0px'; }, 10);
+                document.body.style.overflow = 'hidden';
+            } else {
+                sidebar.style.right = '-280px';
+                overlay.style.opacity = '0';
+                setTimeout(() => { overlay.style.display = 'none'; }, 300);
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        const ADMIN_EMAIL = "bantiplang1995kharkylliang@gmail.com";
+
+function openAuthModal() {
+    toggleSidebar(false);
+
+    if (auth.currentUser) {
+
+        if (auth.currentUser.email !== ADMIN_EMAIL) {
+            alert("Only Administrator can add advertisements.");
+            return;
+        }
+
+        document.getElementById('publishFormPage').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        adaptFormLayout();
+
+    } else {
+        document.getElementById('authVerificationPage').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+        function closeAuthModal() {
+            document.getElementById('authVerificationPage').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            document.getElementById('authEmail').value = "";
+            document.getElementById('authPassword').value = "";
+        }
+
+        // Firebase Cloud Production Authenticated Portal Login Handler
+        function verifyManagerRole(event) {
+            event.preventDefault();
+            const emailInput = document.getElementById('authEmail').value.trim();
+            const passwordInput = document.getElementById('authPassword').value;
+
+            auth.signInWithEmailAndPassword(emailInput, passwordInput)
+.then((userCredential) => {
+
+    if (userCredential.user.email !== ADMIN_EMAIL) {
+        auth.signOut();
+        alert("Only Administrator can access this panel.");
+        return;
+    }
+
+    closeAuthModal();
+    document.getElementById('publishFormPage').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    adaptFormLayout();
+})
+.catch((error) => {
+    alert("Access Denied! " + error.message);
+});
+}
+
+        function handleSignOut() {
+            auth.signOut().then(() => {
+                alert("Logged out successfully.");
+                toggleSidebar(false);
+            });
+        }
+
+        function closePublishForm() {
+            document.getElementById('publishFormPage').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            document.getElementById('newAdForm').reset();
+            adaptFormLayout();
+        }
+
+        function adaptFormLayout() {
+            const adType = document.getElementById('formAdType').value;
+            const subTypeGrp = document.getElementById('containerJobSubtype');
+            
+            const txtName = document.getElementById('formJobName');
+            const txtDesc = document.getElementById('formJobDesc');
+            const txtQual = document.getElementById('formJobQual');
+            const txtExp = document.getElementById('formJobExp');
+            const txtAge = document.getElementById('formJobAge');
+            const txtSal = document.getElementById('formJobSalary');
+
+            txtQual.required = false;
+            txtExp.required = false;
+            txtAge.required = false;
+
+            if (adType === "jobs") {
+                subTypeGrp.classList.remove('hidden');
+                document.getElementById('grpQual').classList.remove('hidden');
+                document.getElementById('grpExp').classList.remove('hidden');
+                document.getElementById('grpAge').classList.remove('hidden');
+
+                document.getElementById('lblFormName').innerText = "Position Title Name:";
+                document.getElementById('lblFormDesc').innerText = "Job Roles & Responsibilities:";
+                document.getElementById('lblFormQual').innerText = "Required Qualifications:";
+                document.getElementById('lblFormExp').innerText = "Experience Specifications:";
+                document.getElementById('lblFormAge').innerText = "Age Limit Boundaries:";
+                document.getElementById('lblFormVal').innerText = "Monthly Offered Salary payout:";
+                
+                txtName.placeholder = "e.g., Senior Mathematics Teacher";
+                txtQual.required = true;
+                txtExp.required = true;
+            } 
+            else if (adType === "competition") {
+                subTypeGrp.classList.add('hidden');
+                document.getElementById('grpQual').classList.remove('hidden');
+                document.getElementById('grpExp').classList.add('hidden');
+                document.getElementById('grpAge').classList.remove('hidden');
+
+                document.getElementById('lblFormName').innerText = "Competition Arena Name:";
+                document.getElementById('lblFormDesc').innerText = "Contest Event Guidelines:";
+                document.getElementById('lblFormQual').innerText = "Eligibility Rules / Portfolio:";
+                document.getElementById('lblFormAge').innerText = "Age Groups Target:";
+                document.getElementById('lblFormVal').innerText = "Grand Prize Pool Valuation:";
+
+                txtName.placeholder = "e.g., National Painting Tournament";
+                txtQual.placeholder = "e.g., Amateur artists / Open Entry";
+            } 
+            else if (adType === "realestate") {
+                subTypeGrp.classList.add('hidden');
+                document.getElementById('grpQual').classList.remove('hidden');
+                document.getElementById('grpExp').classList.remove('hidden');
+                document.getElementById('grpAge').classList.add('hidden');
+
+                document.getElementById('lblFormName').innerText = "Property Project Heading:";
+                document.getElementById('lblFormDesc').innerText = "Property Location Highlights:";
+                document.getElementById('lblFormQual').innerText = "Configuration Typology (BHK):";
+                document.getElementById('lblFormExp').innerText = "Furnishing / Amenity Status:";
+                document.getElementById('lblFormVal').innerText = "Total Price Asset Value / Monthly Rent:";
+
+                txtName.placeholder = "e.g., Luxury 3BHK Duplex Penthouse";
+                txtQual.placeholder = "e.g., 3 BHK Residential Built Area";
+                txtExp.placeholder = "e.g., Semi-Furnished with Modular Kitchen";
+            } 
+            else if (adType === "other") {
+                subTypeGrp.classList.add('hidden');
+                document.getElementById('grpQual').classList.remove('hidden');
+                document.getElementById('grpExp').classList.remove('hidden');
+                document.getElementById('grpAge').classList.remove('hidden');
+
+                document.getElementById('lblFormName').innerText = "Classified Item Title Heading:";
+                document.getElementById('lblFormDesc').innerText = "Item Condition Summary Details:";
+                document.getElementById('lblFormQual').innerText = "Item Specifications / Brand Model:";
+                document.getElementById('lblFormExp').innerText = "Usage Lifespan Wear Metric:";
+                document.getElementById('lblFormAge').innerText = "Age of Item / Manufacture Date:";
+                document.getElementById('lblFormVal').innerText = "Price / Expected Offer:";
+
+                txtName.placeholder = "e.g., Used iPhone 14 Pro Space Grey";
+            }
+        }
+
+        function initiateCloudRealtimeStreaming() {
+            db.collection("classified_ads")
+              .orderBy("timestamp", "desc")
+              .onSnapshot((snapshot) => {
+                  cachedAdPayloads = [];
+                  const systemToday = new Date();
+                  systemToday.setHours(0, 0, 0, 0);
+
+                  snapshot.forEach((doc) => {
+                      const ad = doc.data();
+                      const docId = doc.id;
+
+                      const dateMatch = ad.deadline ? ad.deadline.match(/(\d{2})\/(\d{2})\/(\d{4})/) : null;
+                      if (dateMatch) {
+                          const day = parseInt(dateMatch[1], 10);
+                          const month = parseInt(dateMatch[2], 10) - 1;
+                          const year = parseInt(dateMatch[3], 10);
+                          
+                          const adDeadlineDate = new Date(year, month, day);
+                          adDeadlineDate.setHours(0, 0, 0, 0);
+
+                          if (systemToday > adDeadlineDate) {
+                              db.collection("classified_ads").doc(docId).delete();
+                              return; 
+                          }
+                      }
+                      
+                      cachedAdPayloads.push(ad);
+                  });
+
+                  renderDOMFromCache();
+              }, (error) => {
+                  console.error("Snapshot listening error: ", error);
+              });
+        }
+
+        function renderDOMFromCache() {
+            document.querySelectorAll('.ads-grid').forEach(gridElement => gridElement.innerHTML = "");
+
+            cachedAdPayloads.forEach((ad) => {
+                let targetGrid = (ad.type === "jobs") ? document.getElementById('grid-' + ad.subtype) : document.getElementById('grid-' + ad.type);
+
+                if (targetGrid) {
+                    const newCard = document.createElement('div');
+                    newCard.className = 'ad-card';
+                    newCard.onclick = function() { openJobDetails(this); };
+                    
+                    // Secure data normalization sanitizations via local scopes
+                    newCard.setAttribute('data-qual', sanitize(ad.qual || ""));
+                    newCard.setAttribute('data-exp', sanitize(ad.exp || ""));
+                    newCard.setAttribute('data-age', sanitize(ad.age || ""));
+                    newCard.setAttribute('data-salary', sanitize(ad.salary || ""));
+                    newCard.setAttribute('data-target-phone', sanitize(ad.phone || ""));
+                    newCard.setAttribute('data-target-email', sanitize(ad.email || ""));
+                    newCard.setAttribute('data-target-link', sanitize(ad.link || ""));
+
+                    newCard.innerHTML = `
+                        <div class="card-header ${ad.color || 'bg-blue'}">${sanitize(ad.name)}</div>
+                        <div class="card-body">
+                            <p class="card-desc">${sanitize(ad.desc)}</p>
+                            <div class="card-footer">Deadline: ${sanitize(ad.deadline)}</div>
+                        </div>
+                    `;
+                    targetGrid.appendChild(newCard);
+                }
+            });
+
+            refreshBlocksVisibility();
+        }
+
+        function refreshBlocksVisibility() {
+            const activeTab = document.querySelector('.tab-btn.active').id;
+            let currentFilter = "all";
+            if (activeTab === "tab-jobs") currentFilter = "jobs";
+            if (activeTab === "tab-competition") currentFilter = "competition";
+            if (activeTab === "tab-realestate") currentFilter = "realestate";
+            if (activeTab === "tab-other") currentFilter = "other";
+
+            const blocks = document.querySelectorAll('.category-block');
+            let visibleBlockCount = 0;
+
+            blocks.forEach(block => {
+                const grid = block.querySelector('.ads-grid');
+                const blockCat = block.getAttribute('data-cat');
+                
+                if (grid && grid.children.length > 0 && (currentFilter === "all" || currentFilter === blockCat)) {
+                    block.style.display = "block";
+                    visibleBlockCount++;
+                } else {
+                    block.style.display = "none";
+                }
+            });
+
+            const nativeAdPlaceholder = document.getElementById('placeholder-native-ad');
+            if (nativeAdPlaceholder) {
+                if (currentFilter !== "all" && currentFilter !== "jobs" && visibleBlockCount === 0) {
+                    nativeAdPlaceholder.style.display = "none";
+                } else {
+                    nativeAdPlaceholder.style.display = "block";
+                }
+            }
+        }
+
+        function handleFormPublish(event) {
+            event.preventDefault();
+            
+            // Re-verify auth state right before allowing pipeline payload writes
+            const ADMIN_EMAIL = "bantiplang1995kharkylliang@gmail.com";
+
+if (!auth.currentUser) {
+    alert("Please login first.");
+    return;
+}
+
+if (auth.currentUser.email !== ADMIN_EMAIL) {
+    alert("Only Administrator can publish ads.");
+    return;
+}
+
+            const adType = document.getElementById('formAdType').value;
+            const subType = document.getElementById('formJobSubtype').value;
+            const jobName = document.getElementById('formJobName').value;
+            const jobDesc = document.getElementById('formJobDesc').value;
+            const jobQual = document.getElementById('formJobQual').value || "N/A";
+            const jobExp = document.getElementById('formJobExp').value || "N/A";
+            const jobSalary = document.getElementById('formJobSalary').value;
+            const jobAge = document.getElementById('formJobAge').value || "N/A";
+            const jobDeadline = document.getElementById('formJobDeadline').value.trim();
+            
+            const phoneVal = document.getElementById('formPhoneValue').value.trim();
+            const emailVal = document.getElementById('formEmailValue').value.trim();
+            const linkVal = document.getElementById('formLinkValue').value.trim();
+
+            if (!phoneVal && !emailVal && !linkVal) {
+                alert("Please declare at least one application channel target (Phone, Email, or Web Link)!");
+                return;
+            }
+
+            if (!/^\d{2}\/\d{2}\/\d{4}$/.test(jobDeadline)) {
+                alert("Invalid format! Please input deadlines matching DD/MM/YYYY rules.");
+                return;
+            }
+
+            const colors = ['bg-coral', 'bg-amber', 'bg-blue', 'bg-green'];
+            const chosenColor = colors[Math.floor(Math.random() * colors.length)];
+
+            const newCloudPayload = {
+                type: adType,
+                subtype: subType,
+                name: jobName,
+                desc: jobDesc,
+                qual: jobQual,
+                exp: jobExp,
+                salary: jobSalary,
+                age: jobAge,
+                deadline: jobDeadline,
+                phone: phoneVal,
+                email: emailVal,
+                link: linkVal,
+                color: chosenColor,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp() 
+            };
+
+            db.collection("classified_ads").add(newCloudPayload)
+              .then(() => {
+                  closePublishForm();
+                  alert("Advertisement online publishing complete across all platforms!");
+              })
+              .catch((error) => {
+                  alert("Cloud storage connection error occurred: " + error.message);
+              });
+        }
+
+        function openJobDetails(cardElement) {
+            totalAdClickCount++;
+
+            if (totalAdClickCount % 10 === 0) {
+                showRewardedAd();
+            } else if (totalAdClickCount % 5 === 0) {
+                showInterstitialAd();
+            }
+
+            const jobTitle = cardElement.querySelector('.card-header').innerText;
+            const briefDesc = cardElement.querySelector('.card-desc').innerText;
+            const deadline = cardElement.querySelector('.card-footer').innerText.replace('Deadline: ', '');
+
+            const qual = cardElement.getAttribute('data-qual') || "Standard Entry Rules";
+            const exp = cardElement.getAttribute('data-exp') || "Open Eligibility Profile";
+            const age = cardElement.getAttribute('data-age') || "Any Age Criteria";
+            const salary = cardElement.getAttribute('data-salary') || "Contact for Quote";
+
+            currentTargetPhone = cardElement.getAttribute('data-target-phone') || "";
+            currentTargetEmail = cardElement.getAttribute('data-target-email') || "";
+            currentTargetLink = cardElement.getAttribute('data-target-link') || "";
+
+            const parentBlock = cardElement.closest('.category-block');
+            const categoryContext = parentBlock ? parentBlock.getAttribute('data-cat') : "jobs";
+
+            const lblDesc = document.getElementById('lblDetailDesc');
+            const lblQual = document.getElementById('lblDetailQual');
+            const lblExp = document.getElementById('lblDetailExp');
+            const lblAge = document.getElementById('lblDetailAge');
+            const lblVal = document.getElementById('lblDetailVal');
+            const lblContact = document.getElementById('lblContactChannel');
+
+            if (categoryContext === "jobs") {
+                lblDesc.innerText = "Job Details:";
+                lblQual.innerText = "Qualifications:";
+                lblExp.innerText = "Experience Required:";
+                lblAge.innerText = "Age Limit:";
+                lblVal.innerText = "Offered Salary Package:";
+                lblContact.innerText = "Direct Application Contacts:";
+            } else if (categoryContext === "competition") {
+                lblDesc.innerText = "Competition Details:";
+                lblQual.innerText = "Eligibility Criteria:";
+                lblExp.innerText = "Submission Standard:";
+                lblAge.innerText = "Age Categories:";
+                lblVal.innerText = "Prize Pool Reward Metric:";
+                lblContact.innerText = "Direct Inquiry Portals:";
+            } else if (categoryContext === "realestate") {
+                lblDesc.innerText = "Property Location Highlights:";
+                lblQual.innerText = "Typology Layout Configuration:";
+                lblExp.innerText = "Furnishing Infrastructure:";
+                lblAge.innerText = "Construction Status Age:";
+                lblVal.innerText = "Total Asset Cost Valuation:";
+                lblContact.innerText = "Contact Agent / Owner:";
+            } else {
+                lblDesc.innerText = "Listing Summary:";
+                lblQual.innerText = "Model Brand Specs:";
+                lblExp.innerText = "Condition Usage Score:";
+                lblAge.innerText = "Age Parameters:";
+                lblVal.innerText = "Price Tag Value:";
+                lblContact.innerText = "Contact Publishers:";
+            }
+
+            const container = document.getElementById('contactLinksContainer');
+            container.innerHTML = ""; 
+
+            if (currentTargetPhone) {
+                const pA = document.createElement('a');
+                pA.className = "contact-action-link";
+                pA.href = "tel:" + currentTargetPhone;
+                pA.innerHTML = "📞 Phone Call: " + currentTargetPhone;
+                container.appendChild(pA);
+            }
+
+            if (currentTargetEmail) {
+                const eA = document.createElement('a');
+                eA.className = "contact-action-link";
+                eA.href = "mailto:" + currentTargetEmail + "?subject=Inquiry regarding Classified Ad Portal Listing";
+                eA.innerHTML = "✉️ Email Address: " + currentTargetEmail;
+                container.appendChild(eA);
+            }
+
+            if (currentTargetLink) {
+                let absoluteUrl = currentTargetLink;
+                if (!/^https?:\/\//i.test(absoluteUrl)) {
+                    absoluteUrl = 'https://' + absoluteUrl;
+                }
+                const lA = document.createElement('a');
+                lA.className = "contact-action-link";
+                lA.href = absoluteUrl;
+                lA.target = "_blank";
+                lA.rel = "noopener noreferrer";
+                lA.innerHTML = "🌐 Website Link: Go to External Site ↗";
+                container.appendChild(lA);
+            }
+
+            if (!currentTargetPhone && !currentTargetEmail && !currentTargetLink) {
+                container.innerHTML = `<span style="font-size:13px; color:#a0aec0;">📞 Admin Number: 9366475360</span>`;
+                currentTargetPhone = "9366475360";
+            }
+
+            document.getElementById('secQual').style.display = (qual === "N/A") ? "none" : "block";
+            document.getElementById('secExp').style.display = (exp === "N/A") ? "none" : "block";
+            document.getElementById('secAge').style.display = (age === "N/A") ? "none" : "block";
+
+            document.getElementById('viewJobTitle').innerText = jobTitle;
+            document.getElementById('viewJobDesc').innerText = briefDesc;
+            document.getElementById('viewJobQual').innerText = qual;
+            document.getElementById('viewJobExp').innerText = exp;
+            document.getElementById('viewJobAge').innerText = age;
+            document.getElementById('viewJobSalary').innerText = salary;
+            document.getElementById('viewJobDeadline').innerText = deadline;
+
+            document.getElementById('jobDetailsPage').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeJobDetails() {
+            document.getElementById('jobDetailsPage').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function triggerDefaultApplicationAction() {
+            if (currentTargetLink) {
+                let absoluteUrl = currentTargetLink;
+                if (!/^https?:\/\//i.test(absoluteUrl)) { absoluteUrl = 'https://' + absoluteUrl; }
+                window.open(
+                      absoluteUrl,
+                          '_blank',
+                           'noopener,noreferrer'
+);
+            } else if (currentTargetEmail) {
+                window.location.href = "mailto:" + currentTargetEmail + "?subject=Inquiry regarding Classified Ad Portal Listing";
+            } else if (currentTargetPhone) {
+                window.location.href = "tel:" + currentTargetPhone;
+            } else {
+                window.location.href = "tel: ";
+            }
+        }
+
+        function menuAction(actionName) {
+            alert(actionName + " feature coming soon!");
+            toggleSidebar(false);
+        }
+
+        function filterCategory(category, element) {
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            element.classList.add('active');
+            refreshBlocksVisibility();
+        }
+    </script>
+</body>
+</html>
