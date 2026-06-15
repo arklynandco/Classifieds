@@ -29,42 +29,24 @@
             position: relative;
             z-index: 10;
         }
-
-        .logo-area {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .logo-icon {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-        }
-
-        .logo-icon span {
-            display: block;
-            width: 24px;
-            height: 4px;
-            background-color: #3b71ca;
-            border-radius: 2px;
-            transform: skewX(-20px);
-        }
+       .brand-box { width: 40px; height: 40px; border-radius: 50%; background: #1d4ed8; overflow: hidden; }
+        .brand-box img { width: 100%; height: 100%; object-fit: cover; }
 
         .brand-title {
             text-align: center;
-            margin-left: 24px;
+            margin-left: 20px;
+            margin-right: 20px;
         }
 
         .brand-title h1 {
-            font-size: 16px;
+            font-size: 20px;
             color: #1c54b2;
             font-weight: 800;
             letter-spacing: 0.5px;
         }
 
         .brand-title p {
-            font-size: 11px;
+            font-size: 14px;
             color: #4f4f4f;
             font-weight: bold;
             letter-spacing: 1px;
@@ -197,17 +179,17 @@
             background: linear-gradient(180deg, #3a82ee 0%, #1958be 100%);
             color: white;
             text-align: center;
-            padding: 25px 15px;
+            padding: 15px 20px;
         }
 
         .hero-banner h2 {
-            font-size: 20px;
+            font-size: 26px;
             font-weight: 700;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
         }
 
         .hero-banner p {
-            font-size: 13px;
+            font-size: 11px;
             opacity: 0.9;
         }
 
@@ -215,9 +197,9 @@
         .tabs-container {
             display: flex;
             gap: 10px;
-            padding: 15px;
+            padding: 10px;
             overflow-x: auto;
-            background-color: #ffffff;
+            background-color: #f79489;
             scrollbar-width: none; 
         }
 
@@ -579,16 +561,11 @@
 <body>
 
     <header>
-        <div class="logo-area">
-            <div class="logo-icon">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-        </div>
+        <div class="brand-box"><img src="CompanyLogo.png" alt="Logo"></div>
+        
         <div class="brand-title">
-            <h1>KB'S</h1>
-            <p>CLASSIFIED ADS</p>
+            <h1>KB's</h1>
+            <p>CLASSIFIEDs ADS</p>
         </div>
         <div class="menu-icon" onclick="toggleSidebar(true)">
             <span></span>
@@ -600,7 +577,7 @@
     <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
     <nav id="sidebarMenu" class="sidebar">
         <div class="sidebar-header">
-            <h3>Arklyn Classified</h3>
+            <h3>KB's Classified</h3>
             <button class="close-menu-btn" onclick="toggleSidebar(false)">×</button>
         </div>
         <ul class="sidebar-menu-items">
@@ -634,20 +611,7 @@
 
     <main class="content-section" id="ads-container">
         
-        <div class="category-block" data-cat="jobs" id="cat-teacher">
-            <h3 class="category-title">Teacher Job:</h3>
-            <div class="ads-grid" id="grid-teacher"></div>
-        </div>
-
-        <div class="category-block" data-cat="jobs" id="cat-driver">
-            <h3 class="category-title">Driver Job:</h3>
-            <div class="ads-grid" id="grid-driver"></div>
-        </div>
-
-        <div class="category-block" data-cat="jobs" id="cat-manager">
-            <h3 class="category-title">Best manager Job:</h3>
-            <div class="ads-grid" id="grid-manager"></div>
-        </div>
+        <div id="jobsContainer"></div>
 
         <div class="ad-placeholder" id="placeholder-native-ad">Native Ads</div>
 
@@ -762,11 +726,7 @@
 
                 <div class="form-group" id="containerJobSubtype">
                     <label>Subcategory Row Placement:</label>
-                    <select id="formJobSubtype">
-                        <option value="teacher">Teaching Job Section</option>
-                        <option value="driver">Driver Job Section</option>
-                        <option value="manager">Best manager Job Section</option>
-                    </select>
+                    <input type="text" id="formJobSubtype" placeholder="e.g., electrician, driver, teacher" required />
                 </div>
 
                 <div class="form-group">
@@ -837,16 +797,15 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
 
     <script>
-        // Your live Firebase configuration parameters
+      
         const firebaseConfig = {
-  apiKey: "AIzaSyBnNnQHozaejJrJYOsxjR4LTLo8JN8OaLY",
-  authDomain: "arklyn-classifieds.firebaseapp.com",
-  projectId: "arklyn-classifieds",
-  storageBucket: "arklyn-classifieds.appspot.com",
-  messagingSenderId: "381373667340",
-  appId: "1:381373667340:web:828ddbd1d5354d29387629",
-  measurementId: "G-1R8LTYF676"
-};
+            apiKey: "AIzaSyBnNnQHozaejJrJYOsxjR4LTLo8JN8OaLY",
+            authDomain: "arklyn-classifieds.firebaseapp.com",
+            projectId: "arklyn-classifieds",
+            messagingSenderId: "381373667340",
+            appId: "1:381373667340:web:828ddbd1d5354d29387629"
+        };
+
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
         const auth = firebase.auth();
@@ -861,7 +820,6 @@
             adaptFormLayout();
             initiateCloudRealtimeStreaming(); 
 
-            // Tracks auth states to keep user logged in across page reloads seamlessly
             auth.onAuthStateChanged(user => {
                 const logoutBtn = document.getElementById('sidebar-logout-btn');
                 if (user) {
@@ -872,7 +830,6 @@
             });
         });
 
-        // Anti-XSS Sanitization helper to protect against script injection
         function sanitize(string) {
             const temp = document.createElement('div');
             temp.textContent = string;
@@ -909,25 +866,21 @@
 
         const ADMIN_EMAIL = "bantiplang1995kharkylliang@gmail.com";
 
-function openAuthModal() {
-    toggleSidebar(false);
-
-    if (auth.currentUser) {
-
-        if (auth.currentUser.email !== ADMIN_EMAIL) {
-            alert("Only Administrator can add advertisements.");
-            return;
+        function openAuthModal() {
+            toggleSidebar(false);
+            if (auth.currentUser) {
+                if (auth.currentUser.email !== ADMIN_EMAIL) {
+                    alert("Only Administrator can add advertisements.");
+                    return;
+                }
+                document.getElementById('publishFormPage').style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+                adaptFormLayout();
+            } else {
+                document.getElementById('authVerificationPage').style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
         }
-
-        document.getElementById('publishFormPage').style.display = 'flex';
-        document.body.style.overflow = 'hidden';
-        adaptFormLayout();
-
-    } else {
-        document.getElementById('authVerificationPage').style.display = 'flex';
-        document.body.style.overflow = 'hidden';
-    }
-}
 
         function closeAuthModal() {
             document.getElementById('authVerificationPage').style.display = 'none';
@@ -936,30 +889,27 @@ function openAuthModal() {
             document.getElementById('authPassword').value = "";
         }
 
-        // Firebase Cloud Production Authenticated Portal Login Handler
         function verifyManagerRole(event) {
             event.preventDefault();
             const emailInput = document.getElementById('authEmail').value.trim();
             const passwordInput = document.getElementById('authPassword').value;
 
             auth.signInWithEmailAndPassword(emailInput, passwordInput)
-.then((userCredential) => {
-
-    if (userCredential.user.email !== ADMIN_EMAIL) {
-        auth.signOut();
-        alert("Only Administrator can access this panel.");
-        return;
-    }
-
-    closeAuthModal();
-    document.getElementById('publishFormPage').style.display = 'flex';
-    document.body.style.overflow = 'hidden';
-    adaptFormLayout();
-})
-.catch((error) => {
-    alert("Access Denied! " + error.message);
-});
-}
+                .then((userCredential) => {
+                    if (userCredential.user.email !== ADMIN_EMAIL) {
+                        auth.signOut();
+                        alert("Only Administrator can access this panel.");
+                        return;
+                    }
+                    closeAuthModal();
+                    document.getElementById('publishFormPage').style.display = 'flex';
+                    document.body.style.overflow = 'hidden';
+                    adaptFormLayout();
+                })
+                .catch((error) => {
+                    alert("Access Denied! " + error.message);
+                });
+        }
 
         function handleSignOut() {
             auth.signOut().then(() => {
@@ -980,11 +930,9 @@ function openAuthModal() {
             const subTypeGrp = document.getElementById('containerJobSubtype');
             
             const txtName = document.getElementById('formJobName');
-            const txtDesc = document.getElementById('formJobDesc');
             const txtQual = document.getElementById('formJobQual');
             const txtExp = document.getElementById('formJobExp');
             const txtAge = document.getElementById('formJobAge');
-            const txtSal = document.getElementById('formJobSalary');
 
             txtQual.required = false;
             txtExp.required = false;
@@ -1006,8 +954,7 @@ function openAuthModal() {
                 txtName.placeholder = "e.g., Senior Mathematics Teacher";
                 txtQual.required = true;
                 txtExp.required = true;
-            } 
-            else if (adType === "competition") {
+            } else if (adType === "competition") {
                 subTypeGrp.classList.add('hidden');
                 document.getElementById('grpQual').classList.remove('hidden');
                 document.getElementById('grpExp').classList.add('hidden');
@@ -1021,8 +968,7 @@ function openAuthModal() {
 
                 txtName.placeholder = "e.g., National Painting Tournament";
                 txtQual.placeholder = "e.g., Amateur artists / Open Entry";
-            } 
-            else if (adType === "realestate") {
+            } else if (adType === "realestate") {
                 subTypeGrp.classList.add('hidden');
                 document.getElementById('grpQual').classList.remove('hidden');
                 document.getElementById('grpExp').classList.remove('hidden');
@@ -1037,8 +983,7 @@ function openAuthModal() {
                 txtName.placeholder = "e.g., Luxury 3BHK Duplex Penthouse";
                 txtQual.placeholder = "e.g., 3 BHK Residential Built Area";
                 txtExp.placeholder = "e.g., Semi-Furnished with Modular Kitchen";
-            } 
-            else if (adType === "other") {
+            } else if (adType === "other") {
                 subTypeGrp.classList.add('hidden');
                 document.getElementById('grpQual').classList.remove('hidden');
                 document.getElementById('grpExp').classList.remove('hidden');
@@ -1066,43 +1011,57 @@ function openAuthModal() {
                   snapshot.forEach((doc) => {
                       const ad = doc.data();
                       const docId = doc.id;
-
                       const dateMatch = ad.deadline ? ad.deadline.match(/(\d{2})\/(\d{2})\/(\d{4})/) : null;
                       if (dateMatch) {
                           const day = parseInt(dateMatch[1], 10);
                           const month = parseInt(dateMatch[2], 10) - 1;
                           const year = parseInt(dateMatch[3], 10);
-                          
                           const adDeadlineDate = new Date(year, month, day);
                           adDeadlineDate.setHours(0, 0, 0, 0);
-
                           if (systemToday > adDeadlineDate) {
                               db.collection("classified_ads").doc(docId).delete();
                               return; 
                           }
                       }
-                      
                       cachedAdPayloads.push(ad);
                   });
-
                   renderDOMFromCache();
-              }, (error) => {
-                  console.error("Snapshot listening error: ", error);
               });
+        }
+        
+        function buildJobSubcategories() {
+            const container = document.getElementById("jobsContainer");
+            container.innerHTML = "";
+            const jobMap = {};  
+            cachedAdPayloads.forEach(ad => {  
+                if (ad.type === "jobs") {  
+                    if (!jobMap[ad.subtype]) { jobMap[ad.subtype] = []; }  
+                    jobMap[ad.subtype].push(ad);  
+                }  
+            });  
+            Object.keys(jobMap).forEach(subtype => {  
+                const block = document.createElement("div");  
+                block.className = "category-block";  
+                block.setAttribute("data-cat", "jobs");  
+                block.innerHTML = `  
+                    <h3 class="category-title">${subtype.toUpperCase()} Jobs:</h3>  
+                    <div class="ads-grid" id="grid-${subtype}"></div>  
+                `;  
+                container.appendChild(block);  
+            });
         }
 
         function renderDOMFromCache() {
             document.querySelectorAll('.ads-grid').forEach(gridElement => gridElement.innerHTML = "");
+            buildJobSubcategories();
 
             cachedAdPayloads.forEach((ad) => {
                 let targetGrid = (ad.type === "jobs") ? document.getElementById('grid-' + ad.subtype) : document.getElementById('grid-' + ad.type);
-
                 if (targetGrid) {
                     const newCard = document.createElement('div');
                     newCard.className = 'ad-card';
                     newCard.onclick = function() { openJobDetails(this); };
                     
-                    // Secure data normalization sanitizations via local scopes
                     newCard.setAttribute('data-qual', sanitize(ad.qual || ""));
                     newCard.setAttribute('data-exp', sanitize(ad.exp || ""));
                     newCard.setAttribute('data-age', sanitize(ad.age || ""));
@@ -1112,7 +1071,9 @@ function openAuthModal() {
                     newCard.setAttribute('data-target-link', sanitize(ad.link || ""));
 
                     newCard.innerHTML = `
-                        <div class="card-header ${ad.color || 'bg-blue'}">${sanitize(ad.name)}</div>
+                        <div class="card-header ${ad.color || 'bg-blue'}">
+                            ${sanitize(ad.name)}
+                        </div>
                         <div class="card-body">
                             <p class="card-desc">${sanitize(ad.desc)}</p>
                             <div class="card-footer">Deadline: ${sanitize(ad.deadline)}</div>
@@ -1121,7 +1082,6 @@ function openAuthModal() {
                     targetGrid.appendChild(newCard);
                 }
             });
-
             refreshBlocksVisibility();
         }
 
@@ -1135,246 +1095,98 @@ function openAuthModal() {
 
             const blocks = document.querySelectorAll('.category-block');
             let visibleBlockCount = 0;
-
             blocks.forEach(block => {
                 const grid = block.querySelector('.ads-grid');
                 const blockCat = block.getAttribute('data-cat');
-                
-                if (grid && grid.children.length > 0 && (currentFilter === "all" || currentFilter === blockCat)) {
+                if (grid && (currentFilter === "all" || currentFilter === blockCat)) {
                     block.style.display = "block";
                     visibleBlockCount++;
                 } else {
                     block.style.display = "none";
                 }
             });
-
-            const nativeAdPlaceholder = document.getElementById('placeholder-native-ad');
-            if (nativeAdPlaceholder) {
-                if (currentFilter !== "all" && currentFilter !== "jobs" && visibleBlockCount === 0) {
-                    nativeAdPlaceholder.style.display = "none";
-                } else {
-                    nativeAdPlaceholder.style.display = "block";
-                }
-            }
         }
 
         function handleFormPublish(event) {
             event.preventDefault();
-            
-            // Re-verify auth state right before allowing pipeline payload writes
-            const ADMIN_EMAIL = "bantiplang1995kharkylliang@gmail.com";
-
-if (!auth.currentUser) {
-    alert("Please login first.");
-    return;
-}
-
-if (auth.currentUser.email !== ADMIN_EMAIL) {
-    alert("Only Administrator can publish ads.");
-    return;
-}
-
-            const adType = document.getElementById('formAdType').value;
-            const subType = document.getElementById('formJobSubtype').value;
-            const jobName = document.getElementById('formJobName').value;
-            const jobDesc = document.getElementById('formJobDesc').value;
-            const jobQual = document.getElementById('formJobQual').value || "N/A";
-            const jobExp = document.getElementById('formJobExp').value || "N/A";
-            const jobSalary = document.getElementById('formJobSalary').value;
-            const jobAge = document.getElementById('formJobAge').value || "N/A";
-            const jobDeadline = document.getElementById('formJobDeadline').value.trim();
-            
-            const phoneVal = document.getElementById('formPhoneValue').value.trim();
-            const emailVal = document.getElementById('formEmailValue').value.trim();
-            const linkVal = document.getElementById('formLinkValue').value.trim();
-
-            if (!phoneVal && !emailVal && !linkVal) {
-                alert("Please declare at least one application channel target (Phone, Email, or Web Link)!");
+            if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+                alert("Unauthorized.");
                 return;
             }
-
-            if (!/^\d{2}\/\d{2}\/\d{4}$/.test(jobDeadline)) {
-                alert("Invalid format! Please input deadlines matching DD/MM/YYYY rules.");
-                return;
-            }
-
-            const colors = ['bg-coral', 'bg-amber', 'bg-blue', 'bg-green'];
-            const chosenColor = colors[Math.floor(Math.random() * colors.length)];
-
+            
             const newCloudPayload = {
-                type: adType,
-                subtype: subType,
-                name: jobName,
-                desc: jobDesc,
-                qual: jobQual,
-                exp: jobExp,
-                salary: jobSalary,
-                age: jobAge,
-                deadline: jobDeadline,
-                phone: phoneVal,
-                email: emailVal,
-                link: linkVal,
-                color: chosenColor,
+                type: document.getElementById('formAdType').value,
+                subtype: document.getElementById('formJobSubtype').value,
+                name: document.getElementById('formJobName').value,
+                desc: document.getElementById('formJobDesc').value,
+                qual: document.getElementById('formJobQual').value || "N/A",
+                exp: document.getElementById('formJobExp').value || "N/A",
+                salary: document.getElementById('formJobSalary').value,
+                age: document.getElementById('formJobAge').value || "N/A",
+                deadline: document.getElementById('formJobDeadline').value.trim(),
+                phone: document.getElementById('formPhoneValue').value.trim(),
+                email: document.getElementById('formEmailValue').value.trim(),
+                link: document.getElementById('formLinkValue').value.trim(),
+                color: ['bg-coral', 'bg-amber', 'bg-blue', 'bg-green'][Math.floor(Math.random() * 4)],
                 timestamp: firebase.firestore.FieldValue.serverTimestamp() 
             };
 
             db.collection("classified_ads").add(newCloudPayload)
-              .then(() => {
-                  closePublishForm();
-                  alert("Advertisement online publishing complete across all platforms!");
-              })
-              .catch((error) => {
-                  alert("Cloud storage connection error occurred: " + error.message);
-              });
+                .then(() => {
+                    closePublishForm();
+                    alert("Advertisement published successfully!");
+                })
+                .catch((error) => alert("Error: " + error.message));
         }
 
         function openJobDetails(cardElement) {
             totalAdClickCount++;
-
-            if (totalAdClickCount % 10 === 0) {
-                showRewardedAd();
-            } else if (totalAdClickCount % 5 === 0) {
-                showInterstitialAd();
-            }
-
+            if (totalAdClickCount % 10 === 0) showRewardedAd();
+            else if (totalAdClickCount % 5 === 0) showInterstitialAd();
+            
             const jobTitle = cardElement.querySelector('.card-header').innerText;
             const briefDesc = cardElement.querySelector('.card-desc').innerText;
             const deadline = cardElement.querySelector('.card-footer').innerText.replace('Deadline: ', '');
-
-            const qual = cardElement.getAttribute('data-qual') || "Standard Entry Rules";
-            const exp = cardElement.getAttribute('data-exp') || "Open Eligibility Profile";
-            const age = cardElement.getAttribute('data-age') || "Any Age Criteria";
-            const salary = cardElement.getAttribute('data-salary') || "Contact for Quote";
-
+            
             currentTargetPhone = cardElement.getAttribute('data-target-phone') || "";
             currentTargetEmail = cardElement.getAttribute('data-target-email') || "";
             currentTargetLink = cardElement.getAttribute('data-target-link') || "";
 
-            const parentBlock = cardElement.closest('.category-block');
-            const categoryContext = parentBlock ? parentBlock.getAttribute('data-cat') : "jobs";
-
-            const lblDesc = document.getElementById('lblDetailDesc');
-            const lblQual = document.getElementById('lblDetailQual');
-            const lblExp = document.getElementById('lblDetailExp');
-            const lblAge = document.getElementById('lblDetailAge');
-            const lblVal = document.getElementById('lblDetailVal');
-            const lblContact = document.getElementById('lblContactChannel');
-
-            if (categoryContext === "jobs") {
-                lblDesc.innerText = "Job Details:";
-                lblQual.innerText = "Qualifications:";
-                lblExp.innerText = "Experience Required:";
-                lblAge.innerText = "Age Limit:";
-                lblVal.innerText = "Offered Salary Package:";
-                lblContact.innerText = "Direct Application Contacts:";
-            } else if (categoryContext === "competition") {
-                lblDesc.innerText = "Competition Details:";
-                lblQual.innerText = "Eligibility Criteria:";
-                lblExp.innerText = "Submission Standard:";
-                lblAge.innerText = "Age Categories:";
-                lblVal.innerText = "Prize Pool Reward Metric:";
-                lblContact.innerText = "Direct Inquiry Portals:";
-            } else if (categoryContext === "realestate") {
-                lblDesc.innerText = "Property Location Highlights:";
-                lblQual.innerText = "Typology Layout Configuration:";
-                lblExp.innerText = "Furnishing Infrastructure:";
-                lblAge.innerText = "Construction Status Age:";
-                lblVal.innerText = "Total Asset Cost Valuation:";
-                lblContact.innerText = "Contact Agent / Owner:";
-            } else {
-                lblDesc.innerText = "Listing Summary:";
-                lblQual.innerText = "Model Brand Specs:";
-                lblExp.innerText = "Condition Usage Score:";
-                lblAge.innerText = "Age Parameters:";
-                lblVal.innerText = "Price Tag Value:";
-                lblContact.innerText = "Contact Publishers:";
-            }
-
             const container = document.getElementById('contactLinksContainer');
             container.innerHTML = ""; 
-
             if (currentTargetPhone) {
-                const pA = document.createElement('a');
-                pA.className = "contact-action-link";
-                pA.href = "tel:" + currentTargetPhone;
-                pA.innerHTML = "📞 Phone Call: " + currentTargetPhone;
-                container.appendChild(pA);
+                container.innerHTML += `<a class="contact-action-link" href="tel:${currentTargetPhone}">📞 Phone: ${currentTargetPhone}</a>`;
             }
-
             if (currentTargetEmail) {
-                const eA = document.createElement('a');
-                eA.className = "contact-action-link";
-                eA.href = "mailto:" + currentTargetEmail + "?subject=Inquiry regarding Classified Ad Portal Listing";
-                eA.innerHTML = "✉️ Email Address: " + currentTargetEmail;
-                container.appendChild(eA);
+                container.innerHTML += `<a class="contact-action-link" href="mailto:${currentTargetEmail}">✉️ Email: ${currentTargetEmail}</a>`;
             }
-
             if (currentTargetLink) {
-                let absoluteUrl = currentTargetLink;
-                if (!/^https?:\/\//i.test(absoluteUrl)) {
-                    absoluteUrl = 'https://' + absoluteUrl;
-                }
-                const lA = document.createElement('a');
-                lA.className = "contact-action-link";
-                lA.href = absoluteUrl;
-                lA.target = "_blank";
-                lA.rel = "noopener noreferrer";
-                lA.innerHTML = "🌐 Website Link: Go to External Site ↗";
-                container.appendChild(lA);
+                container.innerHTML += `<a class="contact-action-link" href="${currentTargetLink}" target="_blank">🌐 Website Link ↗</a>`;
             }
-
-            if (!currentTargetPhone && !currentTargetEmail && !currentTargetLink) {
-                container.innerHTML = `<span style="font-size:13px; color:#a0aec0;">📞 Admin Number: 9366475360</span>`;
-                currentTargetPhone = "9366475360";
-            }
-
-            document.getElementById('secQual').style.display = (qual === "N/A") ? "none" : "block";
-            document.getElementById('secExp').style.display = (exp === "N/A") ? "none" : "block";
-            document.getElementById('secAge').style.display = (age === "N/A") ? "none" : "block";
 
             document.getElementById('viewJobTitle').innerText = jobTitle;
             document.getElementById('viewJobDesc').innerText = briefDesc;
-            document.getElementById('viewJobQual').innerText = qual;
-            document.getElementById('viewJobExp').innerText = exp;
-            document.getElementById('viewJobAge').innerText = age;
-            document.getElementById('viewJobSalary').innerText = salary;
+            document.getElementById('viewJobQual').innerText = cardElement.getAttribute('data-qual');
+            document.getElementById('viewJobExp').innerText = cardElement.getAttribute('data-exp');
+            document.getElementById('viewJobAge').innerText = cardElement.getAttribute('data-age');
+            document.getElementById('viewJobSalary').innerText = cardElement.getAttribute('data-salary');
             document.getElementById('viewJobDeadline').innerText = deadline;
 
             document.getElementById('jobDetailsPage').style.display = 'flex';
-            document.body.style.overflow = 'hidden';
         }
 
-        function closeJobDetails() {
-            document.getElementById('jobDetailsPage').style.display = 'none';
-            document.body.style.overflow = 'auto';
-        }
+        function closeJobDetails() { document.getElementById('jobDetailsPage').style.display = 'none'; }
 
         function triggerDefaultApplicationAction() {
-            if (currentTargetLink) {
-                let absoluteUrl = currentTargetLink;
-                if (!/^https?:\/\//i.test(absoluteUrl)) { absoluteUrl = 'https://' + absoluteUrl; }
-                window.open(
-                      absoluteUrl,
-                          '_blank',
-                           'noopener,noreferrer'
-);
-            } else if (currentTargetEmail) {
-                window.location.href = "mailto:" + currentTargetEmail + "?subject=Inquiry regarding Classified Ad Portal Listing";
-            } else if (currentTargetPhone) {
-                window.location.href = "tel:" + currentTargetPhone;
-            } else {
-                window.location.href = "tel: ";
-            }
+            if (currentTargetLink) window.open(currentTargetLink, '_blank');
+            else if (currentTargetEmail) window.location.href = "mailto:" + currentTargetEmail;
+            else if (currentTargetPhone) window.location.href = "tel:" + currentTargetPhone;
         }
 
-        function menuAction(actionName) {
-            alert(actionName + " feature coming soon!");
-            toggleSidebar(false);
-        }
+        function menuAction(actionName) { alert(actionName + " feature coming soon!"); toggleSidebar(false); }
 
         function filterCategory(category, element) {
-            const tabs = document.querySelectorAll('.tab-btn');
-            tabs.forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(tab => tab.classList.remove('active'));
             element.classList.add('active');
             refreshBlocksVisibility();
         }
